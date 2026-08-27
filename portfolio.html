@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Methul Wijekoon — Case File</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #0b0f14;
+    --panel: #121822;
+    --panel-2: #161e2b;
+    --line: #263140;
+    --paper: #ece4d3;
+    --paper-2: #ddd2b8;
+    --teal: #55d6c2;
+    --amber: #e3b341;
+    --red-tag: #c0594b;
+    --text: #dbe4ee;
+    --text-mute: #7f8ea3;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(85,214,194,0.08), transparent),
+      var(--ink);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; }
+  ::selection{ background:var(--teal); color:#04231e; }
+
+  /* faint scanline / grid texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events:none;
+    z-index:0;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black, transparent 75%);
+  }
+
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,15,20,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1040px; margin:0 auto; padding:14px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:var(--mono); font-size:12px; letter-spacing:0.04em;
+  }
+  .brand-stamp{
+    display:flex; align-items:center; gap:10px;
+    color:var(--paper); font-weight:700; font-size:13px;
+  }
+  .brand-stamp .box{
+    width:26px; height:26px; border:1.5px solid var(--teal); border-radius:4px;
+    display:flex; align-items:center; justify-content:center; color:var(--teal); font-size:11px; font-weight:800;
+  }
+  .status{
+    display:flex; align-items:center; gap:8px; color:var(--text-mute);
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%; background:var(--teal);
+    box-shadow:0 0 0 0 rgba(85,214,194,0.6);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(85,214,194,0.55); }
+    70%{ box-shadow:0 0 0 7px rgba(85,214,194,0); }
+    100%{ box-shadow:0 0 0 0 rgba(85,214,194,0); }
+  }
+  .tabs{ display:flex; gap:2px; }
+  .tabs a{
+    padding:6px 12px; text-decoration:none; color:var(--text-mute);
+    border:1px solid transparent; border-radius:4px 4px 0 0;
+    transition:color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .tabs a:hover{ color:var(--paper); border-color:var(--line); background:var(--panel); }
+  @media (max-width:760px){ .tabs{ display:none; } }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:96px 0 72px; }
+  .case-id{
+    font-family:var(--mono); font-size:12px; color:var(--amber);
+    letter-spacing:0.08em; margin-bottom:22px; display:flex; align-items:center; gap:10px;
+  }
+  .case-id .rule{ flex:1; height:1px; background:linear-gradient(90deg, var(--line), transparent); }
+
+  .type-line{ font-family:var(--mono); font-size:14px; color:var(--teal); min-height:20px; margin-bottom:18px; }
+  .type-line .cursor{ display:inline-block; width:8px; height:15px; background:var(--teal); margin-left:2px; vertical-align:-2px; animation:blink 1s step-end infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  h1.name{
+    font-family:var(--mono); font-weight:800; font-size:clamp(2.4rem, 6vw, 4.4rem);
+    line-height:1.02; letter-spacing:-0.01em; margin:0 0 18px; color:#f2f5f8;
+  }
+  h1.name span{ color:var(--teal); }
+
+  .role{
+    font-family:var(--sans); font-size:clamp(1.05rem, 2vw, 1.3rem); color:var(--text-mute);
+    max-width:620px; margin:0 0 34px; font-weight:500;
+  }
+  .role b{ color:var(--paper); font-weight:600; }
+
+  .hero-cta{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13px; letter-spacing:0.03em;
+    padding:12px 20px; border-radius:5px; text-decoration:none;
+    display:inline-flex; align-items:center; gap:8px; transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn-primary{ background:var(--teal); color:#04231e; font-weight:700; border:1px solid var(--teal); }
+  .btn-primary:hover{ transform:translateY(-1px); background:#6fe3d0; }
+  .btn-ghost{ border:1px solid var(--line); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--teal); color:var(--teal); }
+
+  /* terminal readout box */
+  .readout{
+    margin-top:52px; background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    overflow:hidden; max-width:640px;
+  }
+  .readout-head{
+    display:flex; align-items:center; gap:7px; padding:9px 14px; border-bottom:1px solid var(--line); background:var(--panel-2);
+  }
+  .readout-head span{ width:9px; height:9px; border-radius:50%; background:var(--line); }
+  .readout-head .label{
+    margin-left:8px; font-family:var(--mono); font-size:11px; color:var(--text-mute); letter-spacing:0.05em;
+  }
+  .readout-body{ padding:16px 18px; font-family:var(--mono); font-size:12.5px; color:var(--text-mute); }
+  .readout-body .ln{ margin-bottom:6px; opacity:0; animation:fadeup .5s ease forwards; }
+  .readout-body .k{ color:var(--amber); }
+  .readout-body .v{ color:var(--paper); }
+
+  @keyframes fadeup{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:translateY(0); } }
+
+  /* ---------- section shell ---------- */
+  section{ padding:64px 0; border-top:1px solid var(--line); }
+  .sec-head{ display:flex; align-items:baseline; gap:16px; margin-bottom:40px; }
+  .sec-tag{
+    font-family:var(--mono); font-size:11px; color:var(--amber); letter-spacing:0.12em;
+    border:1px solid rgba(227,179,65,0.35); padding:3px 8px; border-radius:3px; background:rgba(227,179,65,0.06);
+  }
+  .sec-title{ font-family:var(--mono); font-size:clamp(1.3rem,2.6vw,1.8rem); font-weight:700; color:#f2f5f8; margin:0; }
+
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- profile / about ---------- */
+  .profile-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; }
+  @media (max-width:760px){ .profile-grid{ grid-template-columns:1fr; } }
+
+  .file-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:26px 26px 22px;
+    position:relative;
+  }
+  .file-card::before{
+    content:"CONFIDENTIAL"; position:absolute; top:14px; right:-38px; width:160px; text-align:center;
+    background:var(--red-tag); color:#fbe9e5; font-family:var(--mono); font-size:10px; letter-spacing:0.14em;
+    font-weight:700; padding:3px 0; transform:rotate(45deg); box-shadow:0 2px 6px rgba(0,0,0,0.35); opacity:0.85;
+  }
+  .file-card p{ color:var(--text); font-size:15px; margin:0 0 12px; }
+  .file-card p:last-child{ margin-bottom:0; }
+
+  .field-list{ display:flex; flex-direction:column; gap:0; }
+  .field-row{
+    display:grid; grid-template-columns:120px 1fr; gap:10px; padding:12px 0; border-bottom:1px dashed var(--line);
+    font-family:var(--mono); font-size:12.5px;
+  }
+  .field-row:last-child{ border-bottom:none; }
+  .field-row .k{ color:var(--text-mute); letter-spacing:0.06em; }
+  .field-row .v{ color:var(--paper); }
+
+  /* ---------- evidence log / skills ---------- */
+  .evidence-cat{ margin-bottom:34px; }
+  .evidence-cat:last-child{ margin-bottom:0; }
+  .evidence-cat h3{
+    font-family:var(--mono); font-size:12px; color:var(--text-mute); letter-spacing:0.1em;
+    text-transform:uppercase; margin:0 0 16px; display:flex; align-items:center; gap:10px;
+  }
+  .evidence-cat h3::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+  .tag-row{ display:flex; flex-wrap:wrap; gap:14px; }
+  .tag{
+    font-family:var(--mono); font-size:12.5px; font-weight:500; color:#2a2013;
+    background:var(--paper); border:1px solid var(--paper-2); border-radius:2px;
+    padding:8px 14px 8px 30px; position:relative; box-shadow:0 3px 8px rgba(0,0,0,0.25);
+    transition:transform .15s ease;
+  }
+  .tag:hover{ transform:rotate(0deg) translateY(-2px); }
+  .tag:nth-child(2n){ transform:rotate(-1.4deg); }
+  .tag:nth-child(3n){ transform:rotate(1.2deg); }
+  .tag:nth-child(2n):hover, .tag:nth-child(3n):hover{ transform:translateY(-2px); }
+  .tag::before{
+    content:""; position:absolute; left:9px; top:50%; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:var(--teal); border:1px solid #2a2013;
+  }
+
+  /* ---------- timeline ---------- */
+  .timeline{ position:relative; padding-left:28px; }
+  .timeline::before{ content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1.5px; background:var(--line); }
+  .tl-item{ position:relative; padding-bottom:34px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-item::before{
+    content:""; position:absolute; left:-28px; top:4px; width:11px; height:11px; border-radius:50%;
+    background:var(--ink); border:2px solid var(--teal);
+  }
+  .tl-item .tl-tag{ font-family:var(--mono); font-size:11px; color:var(--amber); letter-spacing:0.08em; margin-bottom:6px; }
+  .tl-item h4{ margin:0 0 6px; font-family:var(--sans); font-size:17px; font-weight:700; color:#f2f5f8; }
+  .tl-item p{ margin:0; color:var(--text-mute); font-size:14.5px; }
+
+  /* ---------- interests ---------- */
+  .int-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+  @media (max-width:760px){ .int-grid{ grid-template-columns:repeat(2,1fr); } }
+  .int-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:22px 18px;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .int-card:hover{ border-color:var(--teal); transform:translateY(-3px); }
+  .int-card svg{ width:26px; height:26px; stroke:var(--teal); margin-bottom:14px; }
+  .int-card h4{ margin:0 0 6px; font-size:14.5px; font-family:var(--mono); color:#f2f5f8; }
+  .int-card p{ margin:0; font-size:12.5px; color:var(--text-mute); }
+
+  /* ---------- contact ---------- */
+  .contact-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; }
+  @media (max-width:760px){ .contact-grid{ grid-template-columns:1fr; } }
+  .contact-card{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:30px; }
+  .contact-card .big{ font-family:var(--mono); font-size:20px; color:var(--teal); word-break:break-all; }
+  .contact-card .small{ font-family:var(--mono); font-size:12.5px; color:var(--text-mute); margin-top:8px; }
+  .witness{
+    border:1px dashed var(--line); border-radius:6px; padding:14px 16px; margin-bottom:12px; font-family:var(--mono); font-size:12.5px;
+  }
+  .witness:last-child{ margin-bottom:0; }
+  .witness .w-role{ color:var(--text-mute); letter-spacing:0.06em; font-size:10.5px; text-transform:uppercase; margin-bottom:4px; }
+  .witness .w-name{ color:var(--paper); font-size:13.5px; }
+
+  footer{ padding:36px 0 60px; text-align:center; font-family:var(--mono); font-size:11.5px; color:var(--text-mute); border-top:1px solid var(--line); }
+
+  :focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-stamp"><span class="box">MW</span> METHUL WIJEKOON</div>
+      <nav class="tabs">
+        <a href="#profile">profile</a>
+        <a href="#evidence">skills</a>
+        <a href="#timeline">education</a>
+        <a href="#interests">interests</a>
+        <a href="#contact">contact</a>
+      </nav>
+      <div class="status"><span class="dot"></span> SYSTEM ACTIVE</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="hero" id="top">
+      <div class="case-id">CASE FILE // #2026-MW-CSF <span class="rule"></span> STATUS: UNDER INVESTIGATION</div>
+      <div class="type-line" id="typeline"><span class="cursor"></span></div>
+      <h1 class="name">METHUL<br><span>WIJEKOON</span></h1>
+      <p class="role">Undergraduate in <b>BSc Computer Science — Network Security &amp; Forensics</b> at CINEC Campus. Investigative, analytical, and most at home taking a problem apart to see how it works.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#contact">Open case contact →</a>
+        <a class="btn btn-ghost" href="#evidence">View evidence log</a>
+      </div>
+
+      <div class="readout">
+        <div class="readout-head"><span></span><span></span><span></span><div class="label">whoami.log</div></div>
+        <div class="readout-body" id="readoutBody"></div>
+      </div>
+    </section>
+
+    <section id="profile">
+      <div class="sec-head"><span class="sec-tag">EXHIBIT A</span><h2 class="sec-title">Subject Profile</h2></div>
+      <div class="profile-grid">
+        <div class="file-card reveal">
+          <p>Completed GCE Advanced Level in the technology stream with ICT, and now reading for a BSc in Computer Science, specialising in Network Security and Forensics at the Faculty of Computing, CINEC Campus.</p>
+          <p>Currently focused on sharpening soft skills alongside technical ones — a cooperative, social, and self-driven investigator who is happiest breaking a problem down until it makes sense.</p>
+        </div>
+        <div class="file-card reveal">
+          <div class="field-list">
+            <div class="field-row"><span class="k">STATUS</span><span class="v">Undergraduate</span></div>
+            <div class="field-row"><span class="k">PROGRAMME</span><span class="v">BSc Comp. Sci. — Network Security &amp; Forensics</span></div>
+            <div class="field-row"><span class="k">INSTITUTION</span><span class="v">CINEC Campus, Faculty of Computing</span></div>
+            <div class="field-row"><span class="k">BASE</span><span class="v">Badulla, Sri Lanka</span></div>
+            <div class="field-row"><span class="k">TRAITS</span><span class="v">Analytical · Cooperative · Creative</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="evidence">
+      <div class="sec-head"><span class="sec-tag">EXHIBIT B</span><h2 class="sec-title">Evidence Log — Skills</h2></div>
+
+      <div class="evidence-cat reveal">
+        <h3>Programming Languages</h3>
+        <div class="tag-row">
+          <span class="tag">Python</span>
+          <span class="tag">Java</span>
+          <span class="tag">C</span>
+        </div>
+      </div>
+
+      <div class="evidence-cat reveal">
+        <h3>Web &amp; Database</h3>
+        <div class="tag-row">
+          <span class="tag">HTML</span>
+          <span class="tag">CSS</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">SQL</span>
+        </div>
+      </div>
+
+      <div class="evidence-cat reveal">
+        <h3>Soft Skills</h3>
+        <div class="tag-row">
+          <span class="tag">Communication</span>
+          <span class="tag">Teamwork &amp; Collaboration</span>
+          <span class="tag">Time Management</span>
+          <span class="tag">Problem Solving</span>
+          <span class="tag">Self-Learning</span>
+        </div>
+      </div>
+
+      <div class="evidence-cat reveal">
+        <h3>Languages Spoken</h3>
+        <div class="tag-row">
+          <span class="tag">Sinhala</span>
+          <span class="tag">English</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline">
+      <div class="sec-head"><span class="sec-tag">EXHIBIT C</span><h2 class="sec-title">Case Timeline — Education</h2></div>
+      <div class="timeline reveal">
+        <div class="tl-item">
+          <div class="tl-tag">IN PROGRESS</div>
+          <h4>BSc Computer Science — Network Security &amp; Forensics</h4>
+          <p>Faculty of Computing, CINEC Campus</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-tag">COMPLETED</div>
+          <h4>GCE Advanced Level — Technology Stream (ICT)</h4>
+          <p>Passed the Advanced Level examination in the technology stream.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="interests">
+      <div class="sec-head"><span class="sec-tag">EXHIBIT D</span><h2 class="sec-title">Areas of Interest</h2></div>
+      <div class="int-grid">
+        <div class="int-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg>
+          <h4>Cybersecurity</h4>
+          <p>Defending systems and finding where they break.</p>
+        </div>
+        <div class="int-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg>
+          <h4>Digital Forensics</h4>
+          <p>Reconstructing what happened from what was left behind.</p>
+        </div>
+        <div class="int-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M5 8v4a2 2 0 002 2h3M19 8v4a2 2 0 01-2 2h-3M12 14v2"/></svg>
+          <h4>Computer Networking</h4>
+          <p>How machines talk, and where that trust can fail.</p>
+        </div>
+        <div class="int-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5V6.5"/></svg>
+          <h4>Learning New Technologies</h4>
+          <p>Staying curious about tools that don't exist yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="sec-head"><span class="sec-tag">EXHIBIT E</span><h2 class="sec-title">Open a Line</h2></div>
+      <div class="contact-grid">
+        <div class="contact-card reveal">
+          <div class="small">DIRECT CONTACT</div>
+          <div class="big">methulwijekoonfr099@gmail.com</div>
+          <div class="small">Based in Badulla, Sri Lanka — open to opportunities in security &amp; forensics.</div>
+        </div>
+        <div class="contact-card reveal">
+          <div class="small" style="margin-bottom:14px;">REFERENCES — available on request</div>
+          <div class="witness">
+            <div class="w-role">Reference</div>
+            <div class="w-name">Mr. Chirath Anushalya</div>
+          </div>
+          <div class="witness">
+            <div class="w-role">Reference</div>
+            <div class="w-name">Mr. Thirumavukrasu Arun</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>CASE #2026-MW-CSF — FILE CLOSED FOR REVIEW · © <span id="yr"></span> Methul Wijekoon</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // hero typed line
+  const lines = [
+    "> initializing profile...",
+    "> role: network security & forensics undergraduate",
+    "> traits: analytical, cooperative, investigative",
+    "> status: ready to collaborate"
+  ];
+  const typeEl = document.getElementById('typeline');
+  const cursor = typeEl.querySelector('.cursor');
+  let li = 0, ci = 0, deleting = false;
+
+  function typeTick(){
+    const current = lines[li];
+    if(!deleting){
+      ci++;
+      typeEl.textContent = current.slice(0, ci);
+      typeEl.appendChild(cursor);
+      if(ci === current.length){
+        deleting = true;
+        setTimeout(typeTick, 1500);
+        return;
+      }
+    } else {
+      ci--;
+      typeEl.textContent = current.slice(0, ci);
+      typeEl.appendChild(cursor);
+      if(ci === 0){
+        deleting = false;
+        li = (li + 1) % lines.length;
+      }
+    }
+    setTimeout(typeTick, deleting ? 22 : 38);
+  }
+  typeTick();
+
+  // readout log
+  const readout = document.getElementById('readoutBody');
+  const rows = [
+    ["subject", "Methul Wijekoon"],
+    ["programme", "BSc CompSci — Net. Security & Forensics"],
+    ["institution", "CINEC Campus"],
+    ["focus", "cybersecurity, digital forensics, networking"],
+    ["clearance", "open to opportunities"]
+  ];
+  rows.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'ln';
+    div.style.animationDelay = (i * 0.28) + 's';
+    div.innerHTML = '<span class="k">' + r[0] + ':</span> <span class="v">' + r[1] + '</span>';
+    readout.appendChild(div);
+  });
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
